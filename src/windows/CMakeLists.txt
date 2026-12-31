@@ -108,6 +108,6 @@ install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
 # Distribute the project and upstream license notices alongside TeaDesk.
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE"
-              "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE.upstream"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE"
+              "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE.upstream"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)

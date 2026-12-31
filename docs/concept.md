@@ -4,7 +4,7 @@ TeaDesk is an independent, open-source Flutter client for people who work with r
 
 ## First release
 
-Milestone `0.0.1` covers the first GitHub release. Keep the application version in [pubspec.yaml](../pubspec.yaml) at `0.0.1` until that release is published. Use commit IDs to distinguish development builds.
+Milestone `0.0.1` covers the first GitHub release. Keep the application version in [pubspec.yaml](../src/pubspec.yaml) at `0.0.1` until that release is published. Use commit IDs to distinguish development builds.
 
 ## Independence and rights
 
@@ -28,9 +28,9 @@ Consider a developer fixing a bug on a team’s private Gitea instance. They nee
 
 | Component | Responsibility | Current boundary |
 | --- | --- | --- |
-| [Flutter interface](../lib/main.dart) | Repository selection, file lists, diffs, history and command feedback | German interface on Windows x64. The app remembers up to ten recent paths locally. |
-| [Git integration](../lib/services.dart) | Run the installed Git executable and read the working tree, index and history | Git handles transport credentials, local configuration and hooks. Only open trusted repositories. |
-| [Gitea integration](../lib/services.dart) | Read pages from `/api/v1/user/repos` and filter clone URLs | The API token stays in memory. Requests do not follow redirects. Only HTTPS clone URLs on the server’s origin are offered. |
+| [Flutter interface](../src/lib/main.dart) | Repository selection, file lists, diffs, history and command feedback | German interface on Windows x64. The app remembers up to ten recent paths locally. |
+| [Git integration](../src/lib/services.dart) | Run the installed Git executable and read the working tree, index and history | Git handles transport credentials, local configuration and hooks. Only open trusted repositories. |
+| [Gitea integration](../src/lib/services.dart) | Read pages from `/api/v1/user/repos` and filter clone URLs | The API token stays in memory. Requests do not follow redirects. Only HTTPS clone URLs on the server’s origin are offered. |
 
 Local inspection, staging and commits should remain available when the server is offline. The server token is for repository discovery. A private clone or push can therefore require a separate Git sign-in.
 
