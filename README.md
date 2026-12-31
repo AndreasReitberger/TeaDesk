@@ -18,16 +18,19 @@ Local Git workflows have automated tests. End-to-end verification against a live
 
 ## Getting started
 
-Install Git for Windows on PATH and configure your Git identity. For development, install Flutter and Visual Studio with the Desktop development with C++ workload. The initial build used Flutter 3.50.4.
+Open [src/](src/) as the Flutter project in your IDE. All desktop platforms share one package, the Dart code and tests. The Windows runner lives in [src/windows/](src/windows/). Future Linux and macOS runners will live alongside it.
+
+Install Git for Windows on PATH and configure your Git identity. For development, install Flutter and Visual Studio with the Desktop development with C++ workload. The initial build used Flutter 3.50.4. Run these commands from the repository root.
 
 ```powershell
+Set-Location src
 flutter pub get
 flutter test
 flutter run -d windows
 flutter build windows --release
 ```
 
-Keep the complete `build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
+Keep the complete `src/build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
 
 ## Workflow
 
@@ -40,7 +43,7 @@ Keep the complete `build/windows/x64/runner/Release` directory together when dis
 ## Upstream and licensing
 
 Repository discovery in
-[`lib/services.dart`](lib/services.dart) adapts the paginated listing and missing-owner
+[`src/lib/services.dart`](src/lib/services.dart) adapts the paginated listing and missing-owner
 filter from [Gitea Desktop, streamUserRepositories](https://github.com/FOUNDATION-AI-BASED/gitea-desktop-dev/blob/d1bcbfda074298e6d849a83d189c4457a5ae4f05/app/src/lib/api.ts#L1032-L1059).
 The Dart implementation additionally validates clone URLs and detects repeated pages.
 The Electron runtime, React UI and upstream branding are excluded.
