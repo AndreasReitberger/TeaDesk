@@ -1,0 +1,63 @@
+{
+  "@@locale": "en",
+  "open": "Open",
+  "clone": "Clone",
+  "language": "Language",
+  "cloneHere": "Clone here",
+  "invalidFolder": "Invalid folder name",
+  "newBranch": "New branch",
+  "branchName": "Branch name",
+  "cancel": "Cancel",
+  "createSwitch": "Create and switch",
+  "branches": "Local branches",
+  "fetchDone": "Fetch complete",
+  "pullDone": "Pull complete",
+  "pushDone": "Push complete",
+  "refresh": "Refresh",
+  "yourRepos": "Your repositories",
+  "intro": "Open a local project or clone one from your Gitea server.",
+  "openFolder": "Open folder",
+  "cloneGitea": "Clone from Gitea",
+  "recent": "RECENTLY OPENED",
+  "unstage": "Unstage file",
+  "stage": "Stage file",
+  "overview": "Repository overview",
+  "history": "History",
+  "staged": "Staged changes",
+  "workingTree": "Working tree",
+  "commitMessage": "Commit message",
+  "commitDone": "Commit created",
+  "commit": "Commit staged changes",
+  "noCommits": "No commits",
+  "noChanges": "No local changes",
+  "needToken": "Enter a Gitea token.",
+  "noRepos": "No matching HTTPS repositories found.",
+  "token": "API token • repository list only",
+  "loadRepos": "Load repositories",
+  "credentials": "Git uses its own credentials to clone repositories.",
+  "search": "Search repositories",
+  "changes": "Changes ({count})",
+  "loading": "Loading…",
+  "noText": "No text changes",
+  "noPreview": "No preview available",
+  "tooLarge": "File too large to preview",
+  "binary": "Binary file",
+  "invalidServer": "Enter the HTTPS base URL of your Gitea instance.",
+  "httpError": "Gitea HTTP {status} – check the URL, token and read permissions.",
+  "connection": "Could not connect to Gitea. Check the server and HTTPS certificate.",
+  "saveFailed": "Could not save your language preference.",
+  "@changes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@httpError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  }
+}

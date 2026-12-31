@@ -28,7 +28,7 @@ Consider a developer fixing a bug on a team’s private Gitea instance. They nee
 
 | Component | Responsibility | Current boundary |
 | --- | --- | --- |
-| [Flutter interface](../src/lib/main.dart) | Repository selection, file lists, diffs, history and command feedback | German interface on Windows x64. The app remembers up to ten recent paths locally. |
+| [Flutter interface](../src/lib/main.dart) | Repository selection, file lists, diffs, history and command feedback | English by default on Windows x64. The toolbar switches between English and German and remembers the selection locally. The app remembers up to ten recent paths locally. |
 | [Git integration](../src/lib/services.dart) | Run the installed Git executable and read the working tree, index and history | Git handles transport credentials, local configuration and hooks. Only open trusted repositories. |
 | [Gitea integration](../src/lib/services.dart) | Read pages from `/api/v1/user/repos` and filter clone URLs | The API token stays in memory. Requests do not follow redirects. Only HTTPS clone URLs on the server’s origin are offered. |
 

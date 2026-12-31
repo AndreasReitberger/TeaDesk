@@ -12,7 +12,7 @@ TeaDesk is an independent, open-source Flutter application for working with Git 
 
 **Version 0.0.1** is in development. The app version stays at `0.0.1` through the first GitHub release.
 
-The current prototype targets Windows x64 and has a German interface. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
+The current prototype targets Windows x64. TeaDesk starts in English. Use the flag menu next to TeaDesk to switch between **English** and **Deutsch**. The language changes immediately and is saved locally. Native file dialogs and Git output may follow system settings. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
 
 Local Git workflows have automated tests. End-to-end verification against a live Gitea instance is still pending. See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
 
@@ -32,13 +32,17 @@ flutter build windows --release
 
 Keep the complete `src/build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
 
+## Translations
+
+Edit [English](src/lib/l10n/app_en.arb) and [German](src/lib/l10n/app_de.arb) together. Run `flutter gen-l10n` in `src/` to regenerate the localization classes. Generated files are ignored by Git.
+
 ## Workflow
 
-- **Öffnen** opens a trusted local Git working tree. Git uses local configuration and hooks. The app remembers up to ten recent paths.
-- **Klonen** lists repositories using a Gitea HTTPS base URL and a personal access token with repository read access. Only same-origin HTTPS clone URLs are offered. The token is used in memory for the list. Configure Git credentials separately for private remotes.
+- **Open** opens a trusted local Git working tree. Git uses local configuration and hooks. The app remembers up to ten recent paths.
+- **Clone** lists repositories using a Gitea HTTPS base URL and a personal access token with repository read access. Only same-origin HTTPS clone URLs are offered. The token is used in memory for the list. Configure Git credentials separately for private remotes.
 - Select a file to inspect its diff. Use **+** and **−** to stage and unstage changes. A commit includes the entire index, including changes staged outside the app.
 - Switch or create local branches using the branch menu. Pull is fast-forward only. For a new branch, set the upstream in a terminal if required, e.g. `git push -u origin HEAD`.
-- **Verlauf** displays the latest 100 commits. Refresh manually after external changes.
+- **History** displays the latest 100 commits. Refresh manually after external changes.
 
 ## Upstream and licensing
 

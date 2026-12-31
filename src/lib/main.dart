@@ -1,40 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
+import 'dart:async';
 import 'services.dart';
+import 'l10n/generated/app_localizations.dart';
+import 'language_menu.dart';
 
 const mint = Color(0xff70e1ba),
     panel = Color(0xff19232d),
     bg = Color(0xff101820);
-void main() => runApp(MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'TeaDesk – Desktop Client for Gitea',
-    theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: mint,
-            brightness: Brightness.dark,
-            surface: panel,
-            primary: mint),
-        inputDecorationTheme: const InputDecorationTheme(
-            border: OutlineInputBorder(), isDense: true),
-        dividerColor: Colors.white12),
-    home: const Desk()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(TeaDesk(prefs: prefs));
+}
+
+class TeaDesk extends StatefulWidget {
+  const TeaDesk({super.key, required this.prefs});
+  final SharedPreferences prefs;
+  @override
+  State<TeaDesk> createState() => _TeaDeskState();
+}
+
+class _TeaDeskState extends State<TeaDesk> {
+  late Locale locale =
+      Locale(widget.prefs.getString('language') == 'de' ? 'de' : 'en');
+  Future<bool> selectLanguage(Locale next) async {
+    setState(() => locale = next);
+    try {
+      return await widget.prefs.setString('language', next.languageCode);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      debugShowCheckedModeBanner: false,
+      title: 'TeaDesk – Desktop Client for Gitea',
+      theme: ThemeData(
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: bg,
+          colorScheme: ColorScheme.fromSeed(
+              seedColor: mint,
+              brightness: Brightness.dark,
+              surface: panel,
+              primary: mint),
+          inputDecorationTheme: const InputDecorationTheme(
+              border: OutlineInputBorder(), isDense: true),
+          dividerColor: Colors.white12),
+      home: Desk(onLanguage: selectLanguage));
+}
 
 class Desk extends StatefulWidget {
-  const Desk({super.key});
+  const Desk({super.key, required this.onLanguage});
+  final Future<bool> Function(Locale) onLanguage;
   @override
   State<Desk> createState() => _Desk();
 }
 
 class _Desk extends State<Desk> {
+  AppLocalizations get t => AppLocalizations.of(context)!;
   final message = TextEditingController();
   List<String> recent = [], branches = [], history = [];
   List<Change> changes = [];
   String dir = '', branch = '', detail = '', selected = '', title = '';
   bool busy = false, log = false, hasHead = false;
   int revision = 0;
+  PreviewStatus? previewStatus;
   String name(String path) => path.split(RegExp(r'[/\\]')).last;
   @override
   void initState() {
@@ -127,16 +164,24 @@ class _Desk extends State<Desk> {
     setState(() {
       selected = id;
       title = label;
-      detail = 'Lädt …';
+      detail = '';
+      previewStatus = PreviewStatus.loading;
     });
-    String value;
+    String value = '';
+    PreviewStatus? status;
     try {
       value = await data;
+      if (value.isEmpty) status = PreviewStatus.noText;
+    } on PreviewStatus catch (reason) {
+      status = reason;
     } catch (e) {
       value = e.toString();
     }
     if (mounted && ticket == revision)
-      setState(() => detail = value.isEmpty ? 'Keine Textänderungen' : value);
+      setState(() {
+        detail = value;
+        previewStatus = status;
+      });
   }
 
   void showFile(Change f, bool staged) =>
@@ -164,14 +209,14 @@ class _Desk extends State<Desk> {
     final url = await showDialog<String>(
         context: context, builder: (_) => const Catalog());
     if (url == null) return;
-    final parent = await getDirectoryPath(confirmButtonText: 'Hier klonen');
+    final parent = await getDirectoryPath(confirmButtonText: t.cloneHere);
     if (parent == null) return;
     await run(() async {
       final folder =
           Uri.parse(url).pathSegments.last.replaceFirst(RegExp(r'\.git$'), '');
       if (!RegExp(r'^[a-zA-Z0-9_.-]+$').hasMatch(folder) ||
           folder == '.' ||
-          folder == '..') throw Exception('Ungültiger Ordnername');
+          folder == '..') throw Exception(t.invalidFolder);
       final target = '$parent/$folder';
       await git(parent, ['clone', '--', url, target]);
       await refresh(target);
@@ -187,18 +232,18 @@ class _Desk extends State<Desk> {
     final result = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-                title: const Text('Neuer Branch'),
+                title: Text(t.newBranch),
                 content: TextField(
                     autofocus: true,
                     onChanged: (s) => input = s.trim(),
-                    decoration: const InputDecoration(labelText: 'Branchname')),
+                    decoration: InputDecoration(labelText: t.branchName)),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Abbrechen')),
+                      child: Text(t.cancel)),
                   FilledButton(
                       onPressed: () => Navigator.pop(ctx, input),
-                      child: const Text('Anlegen und wechseln'))
+                      child: Text(t.createSwitch))
                 ]));
     if (result != null && result.isNotEmpty)
       await command(['switch', '-c', result]);
@@ -216,18 +261,24 @@ class _Desk extends State<Desk> {
         const SizedBox(width: 10),
         const Text('TeaDesk',
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-        const SizedBox(width: 24),
-        action(Icons.folder_open, 'Öffnen', open),
-        action(Icons.cloud_download_outlined, 'Klonen', clone),
+        const SizedBox(width: 14),
+        LanguageMenu(onSelected: (next) async {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          final saved = await widget.onLanguage(next);
+          if (mounted && !saved) notify(t.saveFailed);
+        }),
+        const VerticalDivider(indent: 16, endIndent: 16),
+        action(Icons.folder_open, t.open, open),
+        action(Icons.cloud_download_outlined, t.clone, clone),
         if (dir != '') ...[
           const VerticalDivider(indent: 16, endIndent: 16),
           Flexible(
               child: PopupMenuButton<String>(
-                  tooltip: 'Lokale Branches',
+                  tooltip: t.branches,
                   onSelected: switchTo,
                   itemBuilder: (_) => [
-                        const PopupMenuItem(
-                            value: '', child: Text('+ Neuer Branch')),
+                        PopupMenuItem(
+                            value: '', child: Text('+ ' + t.newBranch)),
                         for (final b in branches)
                           PopupMenuItem(
                               value: b, enabled: b != branch, child: Text(b))
@@ -241,16 +292,13 @@ class _Desk extends State<Desk> {
                   ]))),
           const Spacer(),
           action(Icons.sync, 'Fetch',
-              () => command(['fetch'], success: 'Fetch abgeschlossen')),
-          action(
-              Icons.south,
-              'Pull',
-              () => command(['pull', '--ff-only'],
-                  success: 'Pull abgeschlossen')),
+              () => command(['fetch'], success: t.fetchDone)),
+          action(Icons.south, 'Pull',
+              () => command(['pull', '--ff-only'], success: t.pullDone)),
           action(Icons.north, 'Push',
-              () => command(['push'], success: 'Push abgeschlossen')),
+              () => command(['push'], success: t.pushDone)),
           IconButton(
-              tooltip: 'Aktualisieren',
+              tooltip: t.refresh,
               onPressed: () => run(() => refresh()),
               icon: const Icon(Icons.refresh))
         ]
@@ -265,27 +313,25 @@ class _Desk extends State<Desk> {
                     const Icon(Icons.account_tree_rounded,
                         size: 54, color: mint),
                     const SizedBox(height: 20),
-                    const Text('Deine Repositories',
+                    Text(t.yourRepos,
                         style: TextStyle(
                             fontSize: 32, fontWeight: FontWeight.w600)),
-                    const Text(
-                        'Öffne ein lokales Projekt oder klone es von deinem Gitea-Server.',
-                        style: TextStyle(color: Colors.white70)),
+                    Text(t.intro, style: TextStyle(color: Colors.white70)),
                     const SizedBox(height: 24),
                     Wrap(runSpacing: 10, children: [
                       FilledButton.icon(
                           onPressed: open,
                           icon: const Icon(Icons.folder_open),
-                          label: const Text('Ordner öffnen')),
+                          label: Text(t.openFolder)),
                       const SizedBox(width: 12),
                       OutlinedButton.icon(
                           onPressed: clone,
                           icon: const Icon(Icons.cloud_download_outlined),
-                          label: const Text('Von Gitea klonen'))
+                          label: Text(t.cloneGitea))
                     ]),
                     if (recent.isNotEmpty) ...[
                       const SizedBox(height: 32),
-                      const Text('ZULETZT GEÖFFNET',
+                      Text(t.recent,
                           style: TextStyle(
                               color: mint, letterSpacing: 1.5, fontSize: 11)),
                       for (final r in recent)
@@ -307,7 +353,7 @@ class _Desk extends State<Desk> {
           child: Text(f.path, overflow: TextOverflow.ellipsis)),
       onTap: () => showFile(f, staged),
       trailing: IconButton(
-          tooltip: staged ? 'Aus Commit entfernen' : 'Für Commit vormerken',
+          tooltip: staged ? t.unstage : t.stage,
           icon: Icon(staged ? Icons.remove : Icons.add, size: 18),
           onPressed: () => command(staged
               ? (hasHead
@@ -323,7 +369,7 @@ class _Desk extends State<Desk> {
             title: Text(name(dir), overflow: TextOverflow.ellipsis),
             subtitle: Text(dir, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: IconButton(
-                tooltip: 'Projektübersicht',
+                tooltip: t.overview,
                 onPressed: () => setState(() {
                       dir = '';
                       revision++;
@@ -332,10 +378,8 @@ class _Desk extends State<Desk> {
         SegmentedButton<bool>(
             segments: [
               ButtonSegment(
-                  value: false,
-                  label:
-                      Text('Änderungen (' + changes.length.toString() + ')')),
-              const ButtonSegment(value: true, label: Text('Verlauf'))
+                  value: false, label: Text(t.changes(changes.length))),
+              ButtonSegment(value: true, label: Text(t.history))
             ],
             selected: {
               log
@@ -367,8 +411,7 @@ class _Desk extends State<Desk> {
               if (changes.any((f) => staged ? f.staged : f.pending)) ...[
                 Padding(
                     padding: const EdgeInsets.fromLTRB(18, 16, 0, 6),
-                    child: Text(
-                        staged ? 'Für Commit vorgemerkt' : 'Arbeitsverzeichnis',
+                    child: Text(staged ? t.staged : t.workingTree,
                         style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white70))),
@@ -387,8 +430,7 @@ class _Desk extends State<Desk> {
                         minLines: 2,
                         maxLines: 4,
                         onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                            hintText: 'Commit-Nachricht')),
+                        decoration: InputDecoration(hintText: t.commitMessage)),
                     const SizedBox(height: 10),
                     FilledButton(
                         onPressed: changes.any((c) => c.staged) &&
@@ -396,18 +438,26 @@ class _Desk extends State<Desk> {
                                 branch.isNotEmpty
                             ? () => command(
                                 ['commit', '-m', message.text.trim()],
-                                success: 'Commit erstellt')
+                                success: t.commitDone)
                             : null,
-                        child: const Text('Vorgemerkte Änderungen committen'))
+                        child: Text(t.commit))
                   ]))
         ]
       ]));
   Widget viewer() {
     if (selected.isEmpty)
       return Center(
-          child: Text(log ? 'Keine Commits' : 'Keine lokalen Änderungen',
+          child: Text(log ? t.noCommits : t.noChanges,
               style: const TextStyle(color: Colors.white60)));
-    final lines = detail.split('\n');
+    final content = switch (previewStatus) {
+      PreviewStatus.loading => t.loading,
+      PreviewStatus.noText => t.noText,
+      PreviewStatus.noPreview => t.noPreview,
+      PreviewStatus.tooLarge => t.tooLarge,
+      PreviewStatus.binary => t.binary,
+      null => detail
+    };
+    final lines = content.split('\n');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
           padding: const EdgeInsets.all(18),
@@ -451,7 +501,7 @@ class _Desk extends State<Desk> {
                 child: SizedBox(
                     width: MediaQuery.sizeOf(context)
                         .width
-                        .clamp(900.0, double.infinity)
+                        .clamp(dir.isEmpty ? 640.0 : 1050.0, double.infinity)
                         .toDouble(),
                     child: top())),
             SizedBox(
@@ -471,6 +521,7 @@ class Catalog extends StatefulWidget {
 }
 
 class _Catalog extends State<Catalog> {
+  AppLocalizations get t => AppLocalizations.of(context)!;
   final server = TextEditingController(), token = TextEditingController();
   Map<String, String> repos = {};
   String error = '', query = '';
@@ -489,17 +540,24 @@ class _Catalog extends State<Catalog> {
       repos = {};
     });
     try {
-      if (token.text.trim().isEmpty)
-        throw Exception('Bitte ein Gitea-Token eingeben.');
+      if (token.text.trim().isEmpty) {
+        setState(() => error = t.needToken);
+        return;
+      }
       final data = await repositories(serverUri(server.text), token.text);
       if (mounted)
         setState(() {
           repos = data;
-          if (data.isEmpty)
-            error = 'Keine passenden HTTPS-Repositories gefunden.';
+          if (data.isEmpty) error = t.noRepos;
         });
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted)
+        setState(() => error = switch (e) {
+              GiteaHttpError(:final status) => t.httpError(status),
+              FormatException() => t.invalidServer,
+              IOException() || TimeoutException() => t.connection,
+              _ => e.toString()
+            });
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -507,7 +565,7 @@ class _Catalog extends State<Catalog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-          title: const Text('Von Gitea klonen'),
+          title: Text(t.cloneGitea),
           content: SizedBox(
               width: 540,
               height: 470,
@@ -515,24 +573,21 @@ class _Catalog extends State<Catalog> {
                 TextField(
                     controller: server,
                     enabled: !loading,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                         labelText: 'Server • https://git.example.org')),
                 const SizedBox(height: 12),
                 TextField(
                     controller: token,
                     enabled: !loading,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                        labelText: 'API-Token • nur für die Liste')),
+                    decoration: InputDecoration(labelText: t.token)),
                 const SizedBox(height: 12),
                 Row(children: [
                   FilledButton(
                       onPressed: loading ? null : load,
-                      child: const Text('Repositories laden')),
+                      child: Text(t.loadRepos)),
                   const SizedBox(width: 12),
-                  const Expanded(
-                      child: Text(
-                          'Für den Download verwendet Git seine eigene Anmeldung.'))
+                  Expanded(child: Text(t.credentials))
                 ]),
                 if (loading) const LinearProgressIndicator(),
                 if (error.isNotEmpty)
@@ -540,9 +595,8 @@ class _Catalog extends State<Catalog> {
                 const SizedBox(height: 12),
                 TextField(
                     onChanged: (s) => setState(() => query = s.toLowerCase()),
-                    decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.search),
-                        hintText: 'Repository suchen')),
+                    decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search), hintText: t.search)),
                 Expanded(
                     child: ListView(children: [
                   for (final e in repos.entries
@@ -555,7 +609,6 @@ class _Catalog extends State<Catalog> {
               ])),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Abbrechen'))
+                onPressed: () => Navigator.pop(context), child: Text(t.cancel))
           ]);
 }

@@ -7,13 +7,38 @@ import 'package:tea_desk/services.dart';
 void main() {
   testWidgets('Start und Klondialog', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    app.main();
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(app.TeaDesk(prefs: prefs));
+    await tester.pumpAndSettle();
+    expect(find.text('Open folder'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.text('Deutsch')));
+    await tester.pumpAndSettle();
+    expect(prefs.getString('language'), 'de');
     await tester.pumpAndSettle();
     expect(find.text('TeaDesk'), findsOneWidget);
     expect(find.text('Ordner öffnen'), findsOneWidget);
     await tester.tap(find.text('Von Gitea klonen'));
     await tester.pumpAndSettle();
     expect(find.text('Repositories laden'), findsOneWidget);
+  });
+  testWidgets('Restore German and switch back to English', (tester) async {
+    SharedPreferences.setMockInitialValues({'language': 'de'});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(app.TeaDesk(prefs: prefs));
+    await tester.pumpAndSettle();
+    expect(find.text('Ordner öffnen'), findsOneWidget);
+    await tester.tap(find.text('Deutsch'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(tester.getCenter(find.text('English')));
+    await tester.pumpAndSettle();
+    expect(prefs.getString('language'), 'en');
+    await tester.tap(find.text('Clone from Gitea'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Load repositories'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a Gitea token.'), findsOneWidget);
   });
   test('HTTPS und Unterpfade', () {
     expect(serverUri('https://example.org/git/').path, '/git');
