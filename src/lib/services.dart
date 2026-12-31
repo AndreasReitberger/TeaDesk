@@ -1,6 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+enum PreviewStatus { loading, noText, noPreview, tooLarge, binary }
+
+class GiteaHttpError implements Exception {
+  final int status;
+  GiteaHttpError(this.status);
+}
+
 class Change {
   final String code, path;
   Change(this.code, this.path);
@@ -39,10 +46,10 @@ Future<String> preview(String dir, Change c, bool staged) async {
   if (c.code == '??') {
     final file = File(dir + '/' + c.path);
     if (await FileSystemEntity.type(file.path, followLinks: false) !=
-        FileSystemEntityType.file) return 'Keine Dateivorschau';
-    if (await file.length() > 256000) return 'Datei zu groß für die Vorschau';
+        FileSystemEntityType.file) throw PreviewStatus.noPreview;
+    if (await file.length() > 256000) throw PreviewStatus.tooLarge;
     final bytes = await file.readAsBytes();
-    if (bytes.contains(0)) return 'Binärdatei';
+    if (bytes.contains(0)) throw PreviewStatus.binary;
     return const LineSplitter()
         .convert(utf8.decode(bytes, allowMalformed: true))
         .map((s) => '+$s')
@@ -65,8 +72,7 @@ Uri serverUri(String input) {
       uri.userInfo.isNotEmpty ||
       uri.hasQuery ||
       uri.hasFragment) {
-    throw FormatException(
-        'Bitte die HTTPS-Basisadresse der Gitea-Instanz angeben.');
+    throw const FormatException();
   }
   return uri;
 }
@@ -80,10 +86,7 @@ Future<Map<String, String>> repositories(Uri base, String token) async {
       req.followRedirects = false;
       req.headers.set('Authorization', 'token ' + token.trim());
       final res = await req.close().timeout(const Duration(seconds: 20));
-      if (res.statusCode != 200)
-        throw Exception('Gitea HTTP ' +
-            res.statusCode.toString() +
-            ' – Adresse, Token und Leserechte prüfen.');
+      if (res.statusCode != 200) throw GiteaHttpError(res.statusCode);
       final list = jsonDecode(await res
           .transform(utf8.decoder)
           .join()
