@@ -63,13 +63,13 @@ IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 #if defined(FLUTTER_VERSION_MAJOR) && defined(FLUTTER_VERSION_MINOR) && defined(FLUTTER_VERSION_PATCH) && defined(FLUTTER_VERSION_BUILD)
 #define VERSION_AS_NUMBER FLUTTER_VERSION_MAJOR,FLUTTER_VERSION_MINOR,FLUTTER_VERSION_PATCH,FLUTTER_VERSION_BUILD
 #else
-#define VERSION_AS_NUMBER 1,0,0,0
+#define VERSION_AS_NUMBER 0,0,1,0
 #endif
 
 #if defined(FLUTTER_VERSION)
 #define VERSION_AS_STRING FLUTTER_VERSION
 #else
-#define VERSION_AS_STRING "1.0.0"
+#define VERSION_AS_STRING "0.0.1"
 #endif
 
 VS_VERSION_INFO VERSIONINFO
@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "AndreasReitberger" "\0"
-            VALUE "FileDescription", "gitea_desktop" "\0"
+            VALUE "FileDescription", L"TeaDesk \x2013 Desktop Client for Gitea" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "gitea_desktop" "\0"
+            VALUE "InternalName", "TeaDesk" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 AndreasReitberger. All rights reserved." "\0"
-            VALUE "OriginalFilename", "gitea_desktop.exe" "\0"
-            VALUE "ProductName", "gitea_desktop" "\0"
+            VALUE "OriginalFilename", "TeaDesk.exe" "\0"
+            VALUE "ProductName", "TeaDesk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -8,7 +8,7 @@ const mint = Color(0xff70e1ba),
     bg = Color(0xff101820);
 void main() => runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Gitea Desktop',
+    title: 'TeaDesk – Desktop Client for Gitea',
     theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
@@ -214,7 +214,7 @@ class _Desk extends State<Desk> {
       child: Row(children: [
         const Icon(Icons.account_tree_rounded, color: mint),
         const SizedBox(width: 10),
-        const Text('Gitea Desktop',
+        const Text('TeaDesk',
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
         const SizedBox(width: 24),
         action(Icons.folder_open, 'Öffnen', open),

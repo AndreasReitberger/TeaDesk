@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gitea_desktop/services.dart';
+import 'package:tea_desk/services.dart';
 
 void main() {
   test('Klonen, Push, Fetch und Fast-Forward über lokales Bare-Repository',
@@ -13,7 +13,7 @@ void main() {
       await git(dir.path, ['clone', '--', origin, dir.path + '/' + name]);
     }
     final a = dir.path + '/a', b = dir.path + '/b';
-    await File('$a/sample.txt').writeAsString('Gitea Desktop');
+    await File('$a/sample.txt').writeAsString('TeaDesk');
     await git(a, ['add', '--', 'sample.txt']);
     await git(a, [
       '-c',
@@ -29,6 +29,6 @@ void main() {
     await git(a, ['push']);
     await git(b, ['fetch']);
     await git(b, ['pull', '--ff-only']);
-    expect(await File('$b/sample.txt').readAsString(), 'Gitea Desktop');
+    expect(await File('$b/sample.txt').readAsString(), 'TeaDesk');
   });
 }

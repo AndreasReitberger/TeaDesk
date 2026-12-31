@@ -1,14 +1,15 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:gitea_desktop/main.dart' as app;
-import 'package:gitea_desktop/services.dart';
+import 'package:tea_desk/main.dart' as app;
+import 'package:tea_desk/services.dart';
 
 void main() {
   testWidgets('Start und Klondialog', (tester) async {
     SharedPreferences.setMockInitialValues({});
     app.main();
     await tester.pumpAndSettle();
+    expect(find.text('TeaDesk'), findsOneWidget);
     expect(find.text('Ordner öffnen'), findsOneWidget);
     await tester.tap(find.text('Von Gitea klonen'));
     await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
-# Gitea Desktop
+# TeaDesk – Desktop Client for Gitea
 
-Gitea Desktop is an independent, open-source Flutter application for working with Git repositories hosted on Gitea. You can browse a self-hosted instance, clone a repository, review changes and push commits from one desktop window.
+TeaDesk is an independent, open-source Flutter application for working with Git repositories hosted on Gitea. You can browse a self-hosted instance, clone a repository, review changes and push commits from one desktop window.
 
 > **Independent community project**
 >
@@ -9,6 +9,8 @@ Gitea Desktop is an independent, open-source Flutter application for working wit
 > We claim no ownership of GitHub or Gitea or any rights to their names, logos or trademarks. These belong to their respective owners. We use the names to identify the services and describe compatibility.
 
 ## Project status
+
+**Version 0.0.1** is in development. The app version stays at `0.0.1` through the first GitHub release.
 
 The current prototype targets Windows x64 and has a German interface. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
 
@@ -25,7 +27,7 @@ flutter run -d windows
 flutter build windows --release
 ```
 
-Keep the complete `build/windows/x64/runner/Release` directory together when distributing `gitea_desktop.exe`.
+Keep the complete `build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
 
 ## Workflow
 
@@ -37,7 +39,7 @@ Keep the complete `build/windows/x64/runner/Release` directory together when dis
 
 ## Upstream and licensing
 
-The Flutter code builds on the TeaDesk prototype. Repository discovery in
+Repository discovery in
 [`lib/services.dart`](lib/services.dart) adapts the paginated listing and missing-owner
 filter from [Gitea Desktop, streamUserRepositories](https://github.com/FOUNDATION-AI-BASED/gitea-desktop-dev/blob/d1bcbfda074298e6d849a83d189c4457a5ae4f05/app/src/lib/api.ts#L1032-L1059).
 The Dart implementation additionally validates clone URLs and detects repeated pages.

@@ -1,7 +1,7 @@
-name: gitea_desktop
-description: Desktop Git client for Gitea
+name: tea_desk
+description: TeaDesk – Desktop Client for Gitea
 publish_to: none
-version: 0.1.0+1
+version: 0.0.1
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:

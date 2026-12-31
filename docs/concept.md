@@ -1,6 +1,10 @@
-# Gitea Desktop project concept
+# TeaDesk – Desktop Client for Gitea
 
-Gitea Desktop is an independent, open-source Flutter client for people who work with repositories hosted on Gitea. The goal is to let a developer go from finding a project on a self-hosted server to reviewing and pushing a commit without leaving the desktop app.
+TeaDesk is an independent, open-source Flutter client for people who work with repositories hosted on Gitea. The goal is to let a developer go from finding a project on a self-hosted server to reviewing and pushing a commit without leaving the desktop app.
+
+## First release
+
+Milestone `0.0.1` covers the first GitHub release. Keep the application version in [pubspec.yaml](../pubspec.yaml) at `0.0.1` until that release is published. Use commit IDs to distinguish development builds.
 
 ## Independence and rights
 

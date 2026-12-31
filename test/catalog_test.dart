@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gitea_desktop/services.dart';
+import 'package:tea_desk/services.dart';
 
 void main() {
   test(
