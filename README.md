@@ -1,7 +1,18 @@
-# GiteaDesktop
-A desktop application to work with Gitea repositories
+# Gitea Desktop
 
-This independent Flutter client currently targets Windows x64. The user interface is in German.
+Gitea Desktop is an independent, open-source Flutter application for working with Git repositories hosted on Gitea. You can browse a self-hosted instance, clone a repository, review changes and push commits from one desktop window.
+
+> **Independent community project**
+>
+> This is an unofficial client. We have no partnership or affiliation with GitHub or Gitea. Neither GitHub nor Gitea sponsors, endorses or maintains this project.
+>
+> We claim no ownership of GitHub or Gitea or any rights to their names, logos or trademarks. These belong to their respective owners. We use the names to identify the services and describe compatibility.
+
+## Project status
+
+The current prototype targets Windows x64 and has a German interface. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
+
+Local Git workflows have automated tests. End-to-end verification against a live Gitea instance is still pending. See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
 
 ## Getting started
 

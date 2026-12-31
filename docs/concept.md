@@ -1,0 +1,49 @@
+# Gitea Desktop project concept
+
+Gitea Desktop is an independent, open-source Flutter client for people who work with repositories hosted on Gitea. The goal is to let a developer go from finding a project on a self-hosted server to reviewing and pushing a commit without leaving the desktop app.
+
+## Independence and rights
+
+This is an unofficial community project. We have no partnership or affiliation with GitHub or Gitea. Neither GitHub nor Gitea sponsors, endorses or maintains this project.
+
+We claim no ownership of GitHub or Gitea or any rights to their names, trademarks or logos. These belong to their respective owners. References to GitHub and Gitea identify services, compatibility and source material. Hosting the source on GitHub and using the Gitea API do not imply a partnership.
+
+The project's own code is available under the [Apache License 2.0](../LICENSE). The adapted repository discovery logic retains its [upstream MIT notice](../LICENSE.upstream). The [README](../README.md#upstream-and-licensing) identifies the source revision.
+
+## The first workflow
+
+Consider a developer fixing a bug on a team’s private Gitea instance. They need to find the repository, check what will be committed and share the fix. Each step should leave the repository usable from an editor or terminal.
+
+1. **Find the project.** Enter the server’s HTTPS base URL and a read token, search the repository list and select a parent folder for the clone. Developers with an existing checkout can open it directly.
+2. **Prepare the change.** Create or select a local branch. Edit files in the preferred editor and refresh the working tree in the app.
+3. **Review the commit.** Inspect the diff and stage individual files. A file can have both staged and unstaged changes. Show each version separately so the developer can see which edits will be included.
+4. **Commit and share.** Commit the full Git index, including changes staged in another tool. Fetch remote updates, pull when a fast-forward is possible and push to the configured upstream.
+5. **Verify the result.** Inspect the branch history and commit diff. The prototype shows the latest 100 commits.
+
+## Design and data boundaries
+
+| Component | Responsibility | Current boundary |
+| --- | --- | --- |
+| [Flutter interface](../lib/main.dart) | Repository selection, file lists, diffs, history and command feedback | German interface on Windows x64. The app remembers up to ten recent paths locally. |
+| [Git integration](../lib/services.dart) | Run the installed Git executable and read the working tree, index and history | Git handles transport credentials, local configuration and hooks. Only open trusted repositories. |
+| [Gitea integration](../lib/services.dart) | Read pages from `/api/v1/user/repos` and filter clone URLs | The API token stays in memory. Requests do not follow redirects. Only HTTPS clone URLs on the server’s origin are offered. |
+
+Local inspection, staging and commits should remain available when the server is offline. The server token is for repository discovery. A private clone or push can therefore require a separate Git sign-in.
+
+## Handling interruptions
+
+- **A repository is missing from the list.** Check the server base path, token permissions and clone URL. Entries without an owner and clone URLs on another origin are filtered out.
+- **A branch has no upstream.** The current client relies on Git’s push configuration. The user may need to run `git push -u origin HEAD` once.
+- **Local and remote history have diverged.** Pull stops because it uses `--ff-only`. Resolve the divergence in an external Git tool, then refresh. The app must never automatically force-push or discard local changes.
+
+## Proposed milestones
+
+These are planned improvements. The [README](../README.md#workflow) describes the commands available today.
+
+| Priority | Goal | Completion check |
+| --- | --- | --- |
+| 1 | Verify the Gitea connection | On a disposable Gitea instance, list public and private repositories across several pages, clone a private repository, push a test branch and verify it on the server. Repeat with a revoked token and check the error message. |
+| 2 | Improve everyday Git operations | Show the upstream and incoming and outgoing commit counts. Let the user publish a new branch and explain a rejected pull without changing local files. |
+| 3 | Support several accounts | Switch between two servers, store credentials only with explicit consent in the operating system’s credential store and remove them on sign-out. |
+| 4 | Add collaboration tools | List issues, open a pull request from the current branch and display its review status where the server supports it. |
+| 5 | Expand platform support | Validate file selection, Git execution, authentication and packaging on Linux and macOS before advertising support. |
