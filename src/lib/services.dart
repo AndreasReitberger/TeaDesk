@@ -79,8 +79,10 @@ Uri serverUri(String input) {
   return uri;
 }
 
-Future<Map<String, String>> repositories(Uri base, String token) async {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+Future<Map<String, String>> repositories(Uri base, String token,
+    {SecurityContext? context}) async {
+  final client = HttpClient(context: context)
+    ..connectionTimeout = const Duration(seconds: 12);
   try {
     return await collectRepositories(base, (page) async {
       final uri = Uri.parse('$base/api/v1/user/repos?limit=50&page=$page');

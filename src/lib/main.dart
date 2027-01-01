@@ -1613,6 +1613,31 @@ class _Catalog extends State<Catalog> {
   AppLocalizations get t => AppLocalizations.of(context)!;
   final server = TextEditingController(), token = TextEditingController();
   Map<String, String> repos = {};
+  SecurityContext? certificate;
+  Future<void> chooseCertificate() async {
+    if (certificate != null) {
+      setState(() => certificate = null);
+      return;
+    }
+    final address = server.text;
+    try {
+      final file = await openFile(acceptedTypeGroups: const [
+        XTypeGroup(label: 'PEM', extensions: ['pem'], uniformTypeIdentifiers: ['public.pem'])
+      ]);
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      final trust = SecurityContext()..setTrustedCertificatesBytes(bytes);
+      if (mounted && server.text == address) {
+        setState(() {
+          certificate = trust;
+          error = '';
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => error = t.tlsFailure);
+    }
+  }
+
   String error = '', query = '';
   bool loading = false;
   @override
@@ -1637,7 +1662,8 @@ class _Catalog extends State<Catalog> {
         setState(() => error = t.httpServer);
         return;
       }
-      final data = await repositories(serverUri(server.text), token.text);
+      final data = await repositories(serverUri(server.text), token.text,
+          context: certificate);
       if (mounted)
         setState(() {
           repos = data;
@@ -1667,7 +1693,18 @@ class _Catalog extends State<Catalog> {
                 TextField(
                     controller: server,
                     enabled: !loading,
+                    onChanged: (_) => setState(() {
+                      certificate = null;
+                      repos = {};
+                      error = '';
+                    }),
                     decoration: InputDecoration(
+                        suffixIcon: IconButton(
+                            tooltip: certificate == null ? t.choosePem : t.clearPem,
+                            onPressed: loading ? null : chooseCertificate,
+                            icon: Icon(certificate == null
+                                ? Icons.shield_outlined
+                                : Icons.verified_user)),
                         labelText: 'Server • https://git.example.org')),
                 const SizedBox(height: 12),
                 TextField(

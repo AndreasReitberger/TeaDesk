@@ -40,6 +40,10 @@ void main() {
     await tester.tap(find.text('Load repositories'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a Gitea token.'), findsOneWidget);
+    expect(
+        find.byTooltip(
+            'Select trusted server certificate (PEM) for repository list'),
+        findsOneWidget);
     final fields = find.byType(EditableText);
     await tester.enterText(fields.at(0), 'http://192.0.2.10:3300');
     await tester.enterText(fields.at(1), 'test-token');
