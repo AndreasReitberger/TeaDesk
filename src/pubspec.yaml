@@ -12,6 +12,8 @@ dependencies:
   intl: any
   file_selector: ^1.0.3
   shared_preferences: ^2.3.2
+  url_launcher: ^6.3.3
+  desktop_drop: ^0.8.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
