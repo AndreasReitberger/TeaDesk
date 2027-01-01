@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tea_desk/main.dart' as app;
@@ -39,11 +40,25 @@ void main() {
     await tester.tap(find.text('Load repositories'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a Gitea token.'), findsOneWidget);
+    final fields = find.byType(EditableText);
+    await tester.enterText(fields.at(0), 'http://192.0.2.10:3300');
+    await tester.enterText(fields.at(1), 'test-token');
+    await tester.tap(find.text('Load repositories'));
+    await tester.pumpAndSettle();
+    expect(
+        find.textContaining('Use https:// instead of http://'), findsOneWidget);
+  });
+  test('HTTPS accepts IPv4 and IPv6 with explicit ports', () {
+    for (final host in ['192.0.2.10', '[2001:db8::1]']) {
+      final base = 'https://$host:3300';
+      expect(serverUri('$base/').toString(), base);
+    }
   });
   test('HTTPS und Unterpfade', () {
     expect(serverUri('https://example.org/git/').path, '/git');
     for (final s in [
       'http://example.org',
+      'http://192.0.2.10:3300',
       'https://user:pw@example.org',
       'https://example.org?t=1'
     ]) {

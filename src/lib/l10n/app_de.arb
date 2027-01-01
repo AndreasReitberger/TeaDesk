@@ -42,6 +42,8 @@
   "noPreview": "Keine Dateivorschau",
   "tooLarge": "Datei zu groß für die Vorschau",
   "binary": "Binärdatei",
+  "httpServer": "IP-Adressen sind erlaubt. Verwende https:// statt http://, um dein Token zu schützen.",
+  "tlsFailure": "TLS-Verbindung fehlgeschlagen. Prüfe die Serveradresse und ob das Zertifikat vertrauenswürdig ist.",
   "invalidServer": "Bitte die HTTPS-Basisadresse der Gitea-Instanz angeben.",
   "httpError": "Gitea HTTP {status} – Adresse, Token und Leserechte prüfen.",
   "connection": "Verbindung zu Gitea fehlgeschlagen. Prüfe Server und HTTPS-Zertifikat.",

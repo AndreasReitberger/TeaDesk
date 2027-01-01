@@ -1633,6 +1633,10 @@ class _Catalog extends State<Catalog> {
         setState(() => error = t.needToken);
         return;
       }
+      if (Uri.tryParse(server.text.trim())?.scheme == 'http') {
+        setState(() => error = t.httpServer);
+        return;
+      }
       final data = await repositories(serverUri(server.text), token.text);
       if (mounted)
         setState(() {
@@ -1644,6 +1648,7 @@ class _Catalog extends State<Catalog> {
         setState(() => error = switch (e) {
               GiteaHttpError(:final status) => t.httpError(status),
               FormatException() => t.invalidServer,
+              TlsException() => t.tlsFailure,
               IOException() || TimeoutException() => t.connection,
               _ => e.toString()
             });

@@ -42,6 +42,8 @@
   "noPreview": "No preview available",
   "tooLarge": "File too large to preview",
   "binary": "Binary file",
+  "httpServer": "IP addresses are supported. Use https:// instead of http:// to protect your token.",
+  "tlsFailure": "TLS connection failed. Check the server address and whether the certificate is trusted.",
   "invalidServer": "Enter the HTTPS base URL of your Gitea instance.",
   "httpError": "Gitea HTTP {status} – check the URL, token and read permissions.",
   "connection": "Could not connect to Gitea. Check the server and HTTPS certificate.",
