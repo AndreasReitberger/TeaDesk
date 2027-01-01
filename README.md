@@ -12,7 +12,7 @@ TeaDesk is an independent, open-source Flutter application for working with Git 
 
 **Version 0.0.1** is in development. The app version stays at `0.0.1` through the first GitHub release.
 
-The current prototype targets Windows x64. TeaDesk starts in English. Use the flag menu next to TeaDesk to switch between **English** and **Deutsch**. The language changes immediately and is saved locally. Native file dialogs and Git output may follow system settings. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
+The current prototype targets Windows x64. TeaDesk starts in English. Use the flag menu in the toolbar to switch between **English** and **Deutsch**. The language changes immediately and is saved locally. Native file dialogs and Git output may follow system settings. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
 
 Local Git workflows have automated tests. End-to-end verification against a live Gitea instance is still pending. See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
 
@@ -38,11 +38,30 @@ Edit [English](src/lib/l10n/app_en.arb) and [German](src/lib/l10n/app_de.arb) to
 
 ## Workflow
 
-- **Open** opens a trusted local Git working tree. Git uses local configuration and hooks. The app remembers up to ten recent paths.
-- **Clone** lists repositories using a Gitea HTTPS base URL and a personal access token with repository read access. Only same-origin HTTPS clone URLs are offered. The token is used in memory for the list. Configure Git credentials separately for private remotes.
-- Select a file to inspect its diff. Use **+** and **−** to stage and unstage changes. A commit includes the entire index, including changes staged outside the app.
-- Switch or create local branches using the branch menu. Pull is fast-forward only. For a new branch, set the upstream in a terminal if required, e.g. `git push -u origin HEAD`.
-- **History** displays the latest 100 commits. Refresh manually after external changes.
+- **Current repository** opens a trusted checkout, creates a new repository in a new folder or clones from Gitea, HTTPS or an SSH address such as `git@host:owner/project.git`. You can drop a repository folder onto the window. Pin frequently used repositories in the menu.
+- **Current branch** switches branches, creates and renames branches, tracks remote branches and deletes merged local branches. Compare your branch with a selected base, merge, squash into the index or rebase. Review the target before rewriting history.
+- **Sync** shows incoming and outgoing counts relative to the local tracking ref. Fetch to update them. The primary action changes to Pull, Push or Publish branch as needed. Pull uses fast-forward only. Use the overflow menu to choose a command explicitly.
+- **Changes** filters paths and stages or unstages files with checkboxes. A mixed checkbox means the file has both staged and unstaged edits. Click a changed line number or a hunk button for partial staging in ordinary tracked text files. Turn off whitespace filtering before staging individual lines. The commit includes the whole index, including changes staged outside TeaDesk.
+- **Diff** switches between unified and split views. Selected image files can be compared before and after a change. The restore button saves a file’s pending changes to a stash. Use the overflow menu to inspect, apply or drop a stash.
+- **Commit** accepts a summary, description and co-author trailers. Amend replaces the tip commit. Use **History** to search the loaded commits, inspect individual files, copy a SHA, create a branch or tag, cherry-pick onto a branch, revert or check out a commit. Undo moves the branch back one commit and keeps the changes staged. Only undo unpublished commits.
+- **Conflicts** are resolved in an external editor. Mark each resolved file, then continue or abort a supported Git operation. Aborting can discard manual conflict resolutions.
+
+### Gitea
+
+Use **Publish repository** to create a private repository and set origin. **Publish branch** uploads the commits separately. You can also configure an existing origin. The overflow menu lists up to 50 open pull requests or issues, opens the issue form in your browser and checks out pull requests from compatible servers. Create a pull request from a published branch after pushing its commits.
+
+Verify the server address before entering a token. The app uses a fresh in-memory token per API operation. Use only permissions needed for the action. Repository and pull request creation require write access. Git uses its own credentials for transport. Gitea links assume the origin identifies the web host and repository path.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+O | Open folder |
+| Ctrl+1 / Ctrl+2 | Changes / History |
+| Ctrl+Enter | Commit from Changes |
+| F5 | Refresh the active repository |
+
+TeaDesk refreshes when the window regains focus. The toolbar also offers light and dark themes. Language, theme, pinned repositories and up to ten recent paths are stored locally.
 
 ## Upstream and licensing
 

@@ -30,7 +30,7 @@ Future<String> git(String? cwd, List<String> args,
     {List<int> ok = const [0]}) async {
   final r = await Process.run('git.exe', ['--literal-pathspecs', ...args],
       workingDirectory: cwd,
-      environment: {'GIT_TERMINAL_PROMPT': '0'},
+      environment: {'GIT_TERMINAL_PROMPT': '0', 'GIT_EDITOR': 'true'},
       stdoutEncoding: null,
       stderrEncoding: null);
   String read(List<int> data) => utf8.decode(data, allowMalformed: true);
@@ -42,7 +42,8 @@ Future<String> git(String? cwd, List<String> args,
   return read(r.stdout);
 }
 
-Future<String> preview(String dir, Change c, bool staged) async {
+Future<String> preview(String dir, Change c, bool staged,
+    {bool ignoreSpace = false}) async {
   if (c.code == '??') {
     final file = File(dir + '/' + c.path);
     if (await FileSystemEntity.type(file.path, followLinks: false) !=
@@ -60,6 +61,7 @@ Future<String> preview(String dir, Change c, bool staged) async {
     '--no-ext-diff',
     '--no-textconv',
     if (staged) '--cached',
+    if (ignoreSpace) '--ignore-all-space',
     '--',
     c.path
   ]);
