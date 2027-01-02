@@ -104,6 +104,8 @@
   "noTracking": "Kein Upstream",
   "identity": "Lokale Git-Identität",
   "userName": "Autorenname",
+  "projectRepo": "TeaDesk auf GitHub",
+  "openExternal": "Externen Link öffnen",
   "explorer": "Im Explorer anzeigen",
   "terminal": "Terminal öffnen",
   "resolved": "Als gelöst markieren",

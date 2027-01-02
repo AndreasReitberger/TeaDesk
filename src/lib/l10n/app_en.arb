@@ -118,6 +118,8 @@
   "noTracking": "No upstream",
   "identity": "Local Git identity",
   "userName": "Author name",
+  "projectRepo": "TeaDesk on GitHub",
+  "openExternal": "Open external link",
   "explorer": "Show in Explorer",
   "terminal": "Open terminal",
   "resolved": "Mark as resolved",

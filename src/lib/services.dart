@@ -28,7 +28,7 @@ class Change {
 
 Future<String> git(String? cwd, List<String> args,
     {List<int> ok = const [0]}) async {
-  final r = await Process.run('git.exe', ['--literal-pathspecs', ...args],
+  final r = await Process.run('git', ['--literal-pathspecs', ...args],
       workingDirectory: cwd,
       environment: {'GIT_TERMINAL_PROMPT': '0', 'GIT_EDITOR': 'true'},
       stdoutEncoding: null,
