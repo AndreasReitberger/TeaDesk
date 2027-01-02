@@ -38,9 +38,10 @@ static void my_application_activate(GApplication* application) {
   if (executable != nullptr) {
     g_autofree gchar* dir = g_path_get_dirname(executable);
     GList* icons = nullptr;
-    const int sizes[] = {16, 32, 48, 128, 256, 512};
+    const int sizes[] = {16, 20, 24, 32, 48, 128, 256, 512};
     for (int size : sizes) {
-      g_autofree gchar* path = g_build_filename(dir, "data", "teadesk.png", nullptr);
+      const char* name = size <= 24 ? "teadesk-tiny.png" : "teadesk.png";
+      g_autofree gchar* path = g_build_filename(dir, "data", name, nullptr);
       GdkPixbuf* icon = gdk_pixbuf_new_from_file_at_size(path, size, size, nullptr);
       if (icon != nullptr) icons = g_list_prepend(icons, icon);
     }
