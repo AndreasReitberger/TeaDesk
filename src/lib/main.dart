@@ -647,24 +647,52 @@ class _Desk extends State<Desk> with WidgetsBindingObserver {
       notify(t.remoteUrl);
       return;
     }
+    await openLink(Uri.parse('$url$suffix'));
+  }
+
+  Future<void> openLink(Uri uri) async {
+    if (!{'https', 'vscode'}.contains(uri.scheme) ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) return;
+    if (!await confirm(t.openExternal, uri.toString()) || !mounted) return;
     await run(() async {
-      if (!await launchUrl(Uri.parse('$url$suffix'),
-          mode: LaunchMode.externalApplication)) notify(url.toString());
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        notify(uri.toString());
+      }
     });
   }
 
   Future<void> external(String program) async {
+    if (program != 'explorer' && program != 'terminal') {
+      return openLink(Uri(
+          scheme: 'vscode',
+          host: 'file',
+          path: Platform.isWindows ? '/$root' : root));
+    }
     await run(() async {
-      if (program == 'explorer') {
+      if (!Platform.isWindows) {
+        final terminal = program == 'terminal';
+        await Process.start(
+            Platform.isMacOS
+                ? 'open'
+                : terminal
+                    ? 'x-terminal-emulator'
+                    : 'xdg-open',
+            Platform.isMacOS
+                ? [
+                    if (terminal) ...['-a', 'Terminal'],
+                    root
+                  ]
+                : [if (!terminal) root],
+            workingDirectory: root,
+            mode: ProcessStartMode.detached);
+      } else if (program == 'explorer') {
         await Process.start(
             'explorer.exe', [Directory(root).path.replaceAll('/', '\\')],
             mode: ProcessStartMode.detached);
       } else if (program == 'terminal') {
         await Process.start('cmd.exe', ['/D', '/K'],
             workingDirectory: root, mode: ProcessStartMode.detached);
-      } else {
-        await launchUrl(Uri(scheme: 'vscode', host: 'file', path: '/' + root),
-            mode: LaunchMode.externalApplication);
       }
     });
   }
@@ -1045,6 +1073,11 @@ class _Desk extends State<Desk> with WidgetsBindingObserver {
               more()
             ] else
               const Spacer(),
+            IconButton(
+                tooltip: t.projectRepo,
+                onPressed: () => openLink(
+                    Uri.https('github.com', '/AndreasReitberger/TeaDesk')),
+                icon: const Icon(Icons.code)),
             IconButton(
                 tooltip: t.toggleTheme,
                 onPressed: widget.onTheme,
@@ -1622,7 +1655,10 @@ class _Catalog extends State<Catalog> {
     final address = server.text;
     try {
       final file = await openFile(acceptedTypeGroups: const [
-        XTypeGroup(label: 'PEM', extensions: ['pem'], uniformTypeIdentifiers: ['public.pem'])
+        XTypeGroup(
+            label: 'PEM',
+            extensions: ['pem'],
+            uniformTypeIdentifiers: ['public.pem'])
       ]);
       if (file == null) return;
       final bytes = await file.readAsBytes();
@@ -1694,13 +1730,14 @@ class _Catalog extends State<Catalog> {
                     controller: server,
                     enabled: !loading,
                     onChanged: (_) => setState(() {
-                      certificate = null;
-                      repos = {};
-                      error = '';
-                    }),
+                          certificate = null;
+                          repos = {};
+                          error = '';
+                        }),
                     decoration: InputDecoration(
                         suffixIcon: IconButton(
-                            tooltip: certificate == null ? t.choosePem : t.clearPem,
+                            tooltip:
+                                certificate == null ? t.choosePem : t.clearPem,
                             onPressed: loading ? null : chooseCertificate,
                             icon: Icon(certificate == null
                                 ? Icons.shield_outlined

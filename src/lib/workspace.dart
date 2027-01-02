@@ -232,7 +232,7 @@ class Patch {
     final block = hunks[line] ?? singleLine(line, reverse);
 
     final p = await Process.start(
-        'git.exe',
+        'git',
         [
           'apply',
           '--cached',

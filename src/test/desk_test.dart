@@ -12,6 +12,13 @@ void main() {
     await tester.pumpWidget(app.TeaDesk(prefs: prefs));
     await tester.pumpAndSettle();
     expect(find.text('Open folder'), findsOneWidget);
+    await tester.tap(find.byTooltip('TeaDesk on GitHub'));
+    await tester.pumpAndSettle();
+    expect(find.text('https://github.com/AndreasReitberger/TeaDesk'),
+        findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open external link'), findsNothing);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(find.text('Deutsch')));

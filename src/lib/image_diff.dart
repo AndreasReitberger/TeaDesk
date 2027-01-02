@@ -37,7 +37,7 @@ class _ImageDiffState extends State<ImageDiff> {
     if (length == null) return null;
     if (length > maxBytes) throw PreviewStatus.tooLarge;
     final r = await Process.run(
-        'git.exe', ['cat-file', 'blob', ref + ':' + path],
+        'git', ['cat-file', 'blob', ref + ':' + path],
         workingDirectory: widget.root, stdoutEncoding: null);
     return r.exitCode == 0 ? r.stdout as Uint8List : null;
   }

@@ -1,0 +1,50 @@
+name: Desktop builds
+on:
+  push:
+    branches: [main, feature/desktop-platforms]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.head_ref != 'feature/desktop-platforms'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: macos-15
+            target: macos
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ${{ matrix.target }} --release --no-pub
+      - name: Package application and notices
+        run: |
+          mkdir dist
+          cp ../LICENSE ../LICENSE.upstream dist/
+          if [ "$RUNNER_OS" = Linux ]; then
+            cp -R build/linux/*/release/bundle/. dist/
+          else
+            cp -R build/macos/Build/Products/Release/*.app dist/
+          fi
+          tar -czf TeaDesk-${{ matrix.target }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeaDesk-${{ matrix.target }}
+          path: src/TeaDesk-*.tar.gz
+      - run: flutter test --no-pub
+
