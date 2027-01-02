@@ -34,6 +34,21 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "TeaDesk");
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  if (executable != nullptr) {
+    g_autofree gchar* dir = g_path_get_dirname(executable);
+    GList* icons = nullptr;
+    const int sizes[] = {16, 32, 48, 128, 256, 512};
+    for (int size : sizes) {
+      const char* name = size <= 48 ? "teadesk-small.png" : "teadesk.png";
+      g_autofree gchar* path = g_build_filename(dir, "data", name, nullptr);
+      GdkPixbuf* icon = gdk_pixbuf_new_from_file_at_size(path, size, size, nullptr);
+      if (icon != nullptr) icons = g_list_prepend(icons, icon);
+    }
+    gtk_window_set_icon_list(window, icons);
+    g_list_free_full(icons, g_object_unref);
+  }
+
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
