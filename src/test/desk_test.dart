@@ -9,7 +9,13 @@ void main() {
   testWidgets('Start und Klondialog', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(app.TeaDesk(prefs: prefs));
+    final opened = <Uri>[];
+    await tester.pumpWidget(app.TeaDesk(
+        prefs: prefs,
+        launchExternal: (uri) async {
+          opened.add(uri);
+          return true;
+        }));
     await tester.pumpAndSettle();
     expect(find.text('Open folder'), findsOneWidget);
     await tester.tap(find.byTooltip('TeaDesk on GitHub'));
@@ -19,6 +25,13 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Open external link'), findsNothing);
+    expect(opened, isEmpty);
+    await tester.tap(find.byTooltip('TeaDesk on GitHub'));
+    await tester.pumpAndSettle();
+    expect(opened, isEmpty);
+    await tester.tap(find.text('Open external link').last);
+    await tester.pumpAndSettle();
+    expect(opened, [Uri.parse('https://github.com/AndreasReitberger/TeaDesk')]);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getCenter(find.text('Deutsch')));

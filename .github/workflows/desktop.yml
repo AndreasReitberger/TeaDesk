@@ -1,7 +1,7 @@
 name: Desktop builds
 on:
   push:
-    branches: [main, feature/desktop-platforms]
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
@@ -9,7 +9,6 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.event_name != 'pull_request' || github.head_ref != 'feature/desktop-platforms'
     strategy:
       fail-fast: false
       matrix:

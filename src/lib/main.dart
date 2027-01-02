@@ -22,8 +22,15 @@ Future<void> main() async {
   runApp(TeaDesk(prefs: prefs));
 }
 
+Future<bool> launchExternalUrl(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
 class TeaDesk extends StatefulWidget {
-  const TeaDesk({super.key, required this.prefs});
+  const TeaDesk(
+      {super.key,
+      required this.prefs,
+      this.launchExternal = launchExternalUrl});
+  final Future<bool> Function(Uri) launchExternal;
   final SharedPreferences prefs;
   @override
   State<TeaDesk> createState() => _TeaDeskState();
@@ -74,11 +81,19 @@ class _TeaDeskState extends State<TeaDesk> {
               inputDecorationTheme: const InputDecorationTheme(
                   border: OutlineInputBorder(), isDense: true),
               dividerColor: Colors.white12),
-      home: Desk(onLanguage: selectLanguage, onTheme: toggleTheme));
+      home: Desk(
+          launchExternal: widget.launchExternal,
+          onLanguage: selectLanguage,
+          onTheme: toggleTheme));
 }
 
 class Desk extends StatefulWidget {
-  const Desk({super.key, required this.onLanguage, required this.onTheme});
+  const Desk(
+      {super.key,
+      required this.onLanguage,
+      required this.onTheme,
+      required this.launchExternal});
+  final Future<bool> Function(Uri) launchExternal;
   final Future<bool> Function(Locale) onLanguage;
   final VoidCallback onTheme;
   @override
@@ -656,7 +671,7 @@ class _Desk extends State<Desk> with WidgetsBindingObserver {
         uri.userInfo.isNotEmpty) return;
     if (!await confirm(t.openExternal, uri.toString()) || !mounted) return;
     await run(() async {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (!await widget.launchExternal(uri)) {
         notify(uri.toString());
       }
     });

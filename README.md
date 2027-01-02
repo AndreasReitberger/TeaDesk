@@ -36,9 +36,9 @@ Both screenshots show the sample repository `trail-notes` in the English dark th
 
 ## Build from source
 
-Open [src/](src/) as the Flutter project in your IDE. All desktop platforms share one package, the Dart code and tests. The Windows runner lives in [src/windows/](src/windows/). Future Linux and macOS runners will live alongside it.
+Open [src/](src/) as the Flutter project in your IDE. All desktop platforms share one package, the Dart code and tests. The Windows runner lives in [src/windows/](src/windows/). Version 0.0.2 adds experimental [Linux](src/linux/) and [macOS](src/macos/) runners. The published Windows release remains 0.0.1.
 
-Install Git for Windows on PATH and configure your Git identity. For development, install Flutter and Visual Studio with the Desktop development with C++ workload. The initial build used Flutter 3.50.4. Run these commands from the repository root.
+Install Git on PATH and configure your Git identity. For Windows development, install Flutter and Visual Studio with the Desktop development with C++ workload. The initial build used Flutter 3.50.4. Run these commands from the repository root.
 
 ```powershell
 Set-Location src
@@ -51,6 +51,16 @@ flutter build windows --release
 Keep the complete `src/build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
 
 See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
+
+### Linux and macOS development builds
+
+Install Flutter and Git on the target OS. On Ubuntu install Clang, CMake, Ninja, pkg-config, GTK 3 development headers and liblzma-dev. On macOS install Xcode and the command line tools. From `src/`, run `flutter pub get` and then `flutter build linux --release` or `flutter build macos --release` on the respective host.
+
+The [desktop workflow](.github/workflows/desktop.yml) packages each build with both license notices. These archives are for testing. The macOS app uses the App Sandbox. Verify Git subprocesses and access to selected folders on a Mac before relying on them.
+
+### External links in 0.0.2
+
+The code icon in the top bar opens the TeaDesk project on GitHub. TeaDesk shows the destination before handing a link to the browser or VS Code. Cancel or dismiss the dialog to stay in TeaDesk.
 
 ## Translations
 
