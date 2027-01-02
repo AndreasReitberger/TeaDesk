@@ -8,15 +8,33 @@ TeaDesk is an independent, open-source Flutter application for working with Git 
 >
 > We claim no ownership of GitHub or Gitea or any rights to their names, logos or trademarks. These belong to their respective owners. We use the names to identify the services and describe compatibility.
 
-## Project status
+## Download for Windows
 
-**Version 0.0.1** is in development. The app version stays at `0.0.1` through the first GitHub release.
+**[Download TeaDesk 0.0.1 for Windows x64](https://github.com/AndreasReitberger/TeaDesk/releases/download/0.0.1/TeaDesk-0.0.1-windows-x64.zip)** · [Release notes and SHA-256 checksum](https://github.com/AndreasReitberger/TeaDesk/releases/tag/0.0.1)
 
-The current prototype targets Windows x64. TeaDesk starts in English. Use the flag menu in the toolbar to switch between **English** and **Deutsch**. The language changes immediately and is saved locally. Native file dialogs and Git output may follow system settings. You can open a local repository without a Gitea account. The Gitea repository browser requires HTTPS and a personal access token.
+1. Install [Git for Windows](https://gitforwindows.org/) and make sure `git --version` works in PowerShell.
+2. Extract the entire ZIP to a folder. Keep `TeaDesk.exe`, the DLLs and the `data` folder together. This first build is unsigned.
+3. Launch `TeaDesk.exe`. Choose **Open folder** for a local repository or **Clone from Gitea** to browse your server.
 
-Local Git workflows have automated tests. End-to-end verification against a live Gitea instance is still pending. See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
+TeaDesk starts in English. Use the flag menu to switch to **Deutsch**. The app remembers your choice. Native file dialogs and Git output may follow your system settings.
 
-## Getting started
+## Screenshots
+
+### Review changes before committing
+
+Select a file to see its diff. Stage a whole file with the checkbox, use **Stage hunk** for a group of edits or click a changed line number to stage just that line.
+
+![TeaDesk Changes view showing four changed files and a highlighted Dart diff with a Stage hunk action](docs/screenshots/changes.png)
+
+### Explore commit history
+
+Search by commit message, author or SHA. Select a commit to see who made it and what changed.
+
+![TeaDesk History view with five commits and the selected commit's details and diff](docs/screenshots/history.png)
+
+Both screenshots show the sample repository `trail-notes` in the English dark theme.
+
+## Build from source
 
 Open [src/](src/) as the Flutter project in your IDE. All desktop platforms share one package, the Dart code and tests. The Windows runner lives in [src/windows/](src/windows/). Future Linux and macOS runners will live alongside it.
 
@@ -31,6 +49,8 @@ flutter build windows --release
 ```
 
 Keep the complete `src/build/windows/x64/runner/Release` directory together when distributing `TeaDesk.exe`, including both license files.
+
+See the [project concept](docs/concept.md) for design decisions, limitations and planned features.
 
 ## Translations
 
@@ -49,6 +69,8 @@ Edit [English](src/lib/l10n/app_en.arb) and [German](src/lib/l10n/app_de.arb) to
 ### Gitea
 
 Use **Publish repository** to create a private repository and set origin. **Publish branch** uploads the commits separately. You can also configure an existing origin. The overflow menu lists up to 50 open pull requests or issues, opens the issue form in your browser and checks out pull requests from compatible servers. Create a pull request from a published branch after pushing its commits.
+
+In **Clone from Gitea**, enter the HTTPS base URL, such as `https://git.example.org` or `https://192.0.2.10:3300`. For a self-hosted instance, the shield icon lets you choose a trusted PEM certificate for the repository list. Changing the server or closing the dialog clears this selection. Git uses its own certificate settings for cloning.
 
 Verify the server address before entering a token. The app uses a fresh in-memory token per API operation. Use only permissions needed for the action. Repository and pull request creation require write access. Git uses its own credentials for transport. Gitea links assume the origin identifies the web host and repository path.
 
