@@ -1,3 +1,5 @@
+<img src="src/assets/teadesk.png" alt="TeaDesk" width="128">
+
 # TeaDesk – Desktop Client for Gitea
 
 TeaDesk is an independent, open-source Flutter application for working with Git repositories hosted on Gitea. You can browse a self-hosted instance, clone a repository, review changes and push commits from one desktop window.
